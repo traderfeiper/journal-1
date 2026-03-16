@@ -1,0 +1,658 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.title{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.btn-add{background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md);padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-add:hover{opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.stat-label{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.equity-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+.equity-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem}
+.equity-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em}
+.equity-meta{display:flex;gap:16px}
+.equity-meta-item{text-align:right}
+.equity-meta-label{font-size:11px;color:var(--color-text-secondary)}
+.equity-meta-val{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.form-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.5rem;display:none}
+.form-panel.open{display:block}
+.form-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;padding-bottom:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:5px;font-weight:500;letter-spacing:.03em}
+.field input,.field select,.field textarea{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;padding:8px 10px;font-family:var(--font-sans)}
+.field textarea{resize:vertical;min-height:60px}
+.field select option{background:var(--color-background-primary)}
+.acct-input-wrap{position:relative}
+.acct-input-wrap input{padding-left:22px}
+.acct-prefix{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--color-text-secondary);pointer-events:none}
+.risk-input-wrap{position:relative}
+.risk-input-wrap input{padding-right:24px}
+.risk-suffix{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--color-text-secondary);pointer-events:none}
+.risk-presets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.risk-preset{background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans)}
+.risk-preset:hover{border-color:var(--color-border-primary);color:var(--color-text-primary)}
+.risk-preset.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500}
+.tag-bull{background:#EAF3DE;color:#3B6D11}
+.tag-bear{background:#FCEBEB;color:#A32D2D}
+.tag-neut{background:#F1EFE8;color:#5F5E5A}
+.tag-high{background:#FCEBEB;color:#A32D2D}
+.tag-mid{background:#FAEEDA;color:#854F0B}
+.tag-low{background:#E6F1FB;color:#185FA5}
+.tag-win{background:#EAF3DE;color:#27500A}
+.tag-lose{background:#FCEBEB;color:#791F1F}
+.tag-be{background:#F1EFE8;color:#444441}
+.rtag-low{background:#E6F1FB;color:#185FA5;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500}
+.rtag-mid{background:#FAEEDA;color:#854F0B;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500}
+.rtag-high{background:#FCEBEB;color:#A32D2D;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500}
+.wl-toggle{display:flex;gap:8px}
+.wl-btn{flex:1;padding:9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:13px;font-weight:500;cursor:pointer;text-align:center}
+.wl-btn:hover{border-color:var(--color-border-primary)}
+.wl-btn.win-active{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.wl-btn.lose-active{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+.wl-btn.be-active{background:#F1EFE8;color:#444441;border-color:#B4B2A9}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.btn-cancel{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-secondary);padding:7px 14px;font-size:13px;cursor:pointer}
+.btn-save{background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md);padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-save:hover{opacity:.85}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.entries-head{display:grid;grid-template-columns:84px 1fr 88px minmax(0,1fr) minmax(0,1fr) 56px 54px 54px 28px;gap:6px;padding:6px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:4px}
+.entry-row{display:grid;grid-template-columns:84px 1fr 88px minmax(0,1fr) minmax(0,1fr) 56px 54px 54px 28px;gap:6px;padding:10px 12px;font-size:13px;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary);align-items:center;cursor:pointer}
+.entry-row:hover{background:var(--color-background-secondary)}
+.entry-row:last-child{border-bottom:none}
+.entry-date{color:var(--color-text-secondary);font-size:12px;font-variant-numeric:tabular-nums}
+.entry-small{font-size:12px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-del{background:transparent;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:14px;padding:2px;border-radius:4px}
+.btn-del:hover{color:#E24B4A}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--color-text-secondary);font-size:14px}
+.empty-icon{font-size:32px;margin-bottom:8px;opacity:.4}
+.filters{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-btn{background:transparent;border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--color-text-secondary);cursor:pointer}
+.filter-btn.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+.detail-view{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.5rem;display:none}
+.detail-view.open{display:block}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:1rem}
+.detail-cell{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.detail-cell-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;font-weight:500}
+.detail-cell-val{font-size:13px;color:var(--color-text-primary);font-weight:500}
+.detail-full{grid-column:1/-1}
+.stage-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.stage-macro{background:#EEEDFE;color:#3C3489}
+.stage-purge{background:#FCEBEB;color:#A32D2D}
+.stage-ineff{background:#FAEEDA;color:#854F0B}
+.purge-high{color:#A32D2D;font-size:11px}
+.purge-low{color:#185FA5;font-size:11px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="title">Trading Journal</div>
+      <div class="sub" id="entry-count">0 kayıt</div>
+    </div>
+    <button class="btn-add" onclick="toggleForm()">+ Yeni Kayıt</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Toplam</div><div class="stat-val" id="s-total">0</div><div class="stat-sub">kayıt</div></div>
+    <div class="stat"><div class="stat-label">Win</div><div class="stat-val" id="s-win" style="color:#27500A">0</div><div class="stat-sub">kazanç</div></div>
+    <div class="stat"><div class="stat-label">Lose</div><div class="stat-val" id="s-lose" style="color:#791F1F">0</div><div class="stat-sub">kayıp</div></div>
+    <div class="stat"><div class="stat-label">Win Rate</div><div class="stat-val" id="s-wr">—</div><div class="stat-sub">%</div></div>
+    <div class="stat"><div class="stat-label">Ort. Risk</div><div class="stat-val" id="s-risk">—</div><div class="stat-sub">%</div></div>
+    <div class="stat"><div class="stat-label">P&L</div><div class="stat-val" id="s-pnl">—</div><div class="stat-sub" id="s-pnl-pct"></div></div>
+  </div>
+
+  <div class="equity-card">
+    <div class="equity-header">
+      <div>
+        <div class="equity-title">Equity Curve</div>
+        <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:3px">Hesap boyutu · risk · sonuç bazlı</div>
+      </div>
+      <div class="equity-meta">
+        <div class="equity-meta-item">
+          <div class="equity-meta-label">Başlangıç</div>
+          <div class="equity-meta-val" id="eq-start">—</div>
+        </div>
+        <div class="equity-meta-item">
+          <div class="equity-meta-label">Güncel</div>
+          <div class="equity-meta-val" id="eq-current">—</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+      <div style="position:relative;flex:1;max-width:220px">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--color-text-secondary);pointer-events:none">$</span>
+        <input type="number" id="acct-size" min="0" step="100" placeholder="Hesap boyutu" style="width:100%;padding:7px 10px 7px 22px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;font-family:var(--font-sans)" oninput="updateChart()" />
+      </div>
+      <span style="font-size:12px;color:var(--color-text-tertiary)">Hesabını gir, grafik otomatik güncellenir</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px">
+      <canvas id="equityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="form-panel" id="form-panel">
+    <div class="form-title">Yeni Kayıt Ekle</div>
+    <div class="grid3">
+      <div class="field">
+        <label><span class="dot" style="background:#888;display:inline-block"></span> Tarih</label>
+        <input type="date" id="f-date" />
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#639922;display:inline-block"></span> Stage</label>
+        <select id="f-stage">
+          <option value="">Seç...</option>
+          <option>50-10 Macro</option>
+          <option>Purge</option>
+          <option>Inefficiency</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#7F77DD;display:inline-block"></span> Hesap Boyutu (Bu Trade)</label>
+        <div class="acct-input-wrap">
+          <span class="acct-prefix">$</span>
+          <input type="number" id="f-acct" min="0" step="100" placeholder="0" />
+        </div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="field">
+        <label><span class="dot" style="background:#378ADD;display:inline-block"></span> Reversal Session</label>
+        <select id="f-rev-type">
+          <option value="">Seç...</option>
+          <option>London Session</option>
+          <option>New York Session</option>
+          <option>London Close</option>
+          <option>Pre Session</option>
+          <option>AM Session</option>
+          <option>Lunch</option>
+          <option>PM</option>
+          <option>Last Hours</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#378ADD;display:inline-block"></span> Reversal Yönü</label>
+        <select id="f-rev-dir">
+          <option value="">Seç...</option>
+          <option>Bullish</option>
+          <option>Bearish</option>
+          <option>Neutral</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#378ADD;display:inline-block"></span> Timeframe</label>
+        <select id="f-tf">
+          <option value="">Seç...</option>
+          <option>M1</option><option>M5</option><option>M15</option>
+          <option>M30</option><option>H1</option><option>H4</option>
+          <option>D1</option><option>W1</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label><span class="dot" style="background:#E24B4A;display:inline-block"></span> Purge Tipi</label>
+        <select id="f-purge">
+          <option value="">Seç...</option>
+          <optgroup label="─── Session">
+            <option>London Session High</option><option>London Session Low</option>
+            <option>London Session Lunch High</option><option>London Session Lunch Low</option>
+            <option>New York Session High</option><option>New York Session Low</option>
+            <option>CBDR High</option><option>CBDR Low</option>
+            <option>Asia High</option><option>Asia Low</option>
+          </optgroup>
+          <optgroup label="─── Indices">
+            <option>AM High</option><option>AM Low</option>
+            <option>PM High</option><option>PM Low</option>
+            <option>Lunch High</option><option>Lunch Low</option>
+          </optgroup>
+          <optgroup label="─── Diğer">
+            <option>BSL Sweep (Buy-Side)</option><option>SSL Sweep (Sell-Side)</option>
+            <option>Stop Hunt — Long</option><option>Stop Hunt — Short</option>
+            <option>Equal Highs Sweep</option><option>Equal Lows Sweep</option>
+            <option>Yok</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#EF9F27;display:inline-block"></span> Draw on Liquidity</label>
+        <select id="f-draw">
+          <option value="">Seç...</option>
+          <optgroup label="─── Liquidity">
+            <option>Buy-Side Liquidity</option><option>Sell-Side Liquidity</option>
+            <option>PDH (Previous Day High)</option><option>PDL (Previous Day Low)</option>
+            <option>Weekly High</option><option>Weekly Low</option>
+            <option>Monthly High</option><option>Monthly Low</option>
+          </optgroup>
+          <optgroup label="─── Inefficiency">
+            <option>Fair Value Gap</option>
+          </optgroup>
+          <optgroup label="─── RTH Gap">
+            <option>RTH Gap Open</option><option>RTH Gap 0.25</option>
+            <option>RTH Gap 0.50</option><option>RTH Gap 0.75</option>
+            <option>RTH Gap Close</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label><span class="dot" style="background:#D4537E;display:inline-block"></span> Haber Etkisi</label>
+        <select id="f-news-impact">
+          <option value="">Seç...</option>
+          <option>High Impact</option><option>Medium Impact</option>
+          <option>Low Impact</option><option>No News</option>
+        </select>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#D4537E;display:inline-block"></span> Haber Notları</label>
+        <input type="text" id="f-news-note" placeholder="NFP, CPI, FOMC..." />
+      </div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="field">
+        <label><span class="dot" style="background:#639922;display:inline-block"></span> Sonuç</label>
+        <div class="wl-toggle">
+          <button type="button" class="wl-btn" id="btn-win" onclick="setResult('Win')">Win</button>
+          <button type="button" class="wl-btn" id="btn-lose" onclick="setResult('Lose')">Lose</button>
+          <button type="button" class="wl-btn" id="btn-be" onclick="setResult('Break Even')">Break Even</button>
+        </div>
+      </div>
+      <div class="field">
+        <label><span class="dot" style="background:#7F77DD;display:inline-block"></span> Risk Yüzdesi</label>
+        <div class="risk-input-wrap">
+          <input type="number" id="f-risk" min="0" max="100" step="0.1" placeholder="0.0" oninput="syncRiskPreset(this.value)" />
+          <span class="risk-suffix">%</span>
+        </div>
+        <div class="risk-presets">
+          <button class="risk-preset" onclick="pickRisk('0.5')">0.5%</button>
+          <button class="risk-preset" onclick="pickRisk('1')">1%</button>
+          <button class="risk-preset" onclick="pickRisk('1.5')">1.5%</button>
+          <button class="risk-preset" onclick="pickRisk('2')">2%</button>
+          <button class="risk-preset" onclick="pickRisk('3')">3%</button>
+          <button class="risk-preset" onclick="pickRisk('5')">5%</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Notlar</label>
+      <textarea id="f-notes" placeholder="Ek gözlemler, bağlam, hatırlatmalar..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="toggleForm()">İptal</button>
+      <button class="btn-save" onclick="saveEntry()">Kaydet</button>
+    </div>
+  </div>
+
+  <div class="detail-view" id="detail-view">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="form-title" style="border:none;padding:0;margin:0">Kayıt Detayı</div>
+      <button class="btn-cancel" onclick="closeDetail()" style="font-size:12px">Kapat</button>
+    </div>
+    <div class="detail-grid" id="detail-content"></div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">Tümü</button>
+    <button class="filter-btn" onclick="setFilter('Win',this)">Win</button>
+    <button class="filter-btn" onclick="setFilter('Lose',this)">Lose</button>
+    <button class="filter-btn" onclick="setFilter('Bullish',this)">Bullish</button>
+    <button class="filter-btn" onclick="setFilter('Bearish',this)">Bearish</button>
+    <button class="filter-btn" onclick="setFilter('High Impact',this)">High Impact</button>
+    <button class="filter-btn" onclick="setFilter('London',this)">London</button>
+    <button class="filter-btn" onclick="setFilter('New York',this)">New York</button>
+    <button class="filter-btn" onclick="setFilter('Asia',this)">Asia</button>
+  </div>
+
+  <div class="entries-head">
+    <span>Tarih</span><span>Rev. Session</span><span>Stage</span><span>Purge</span><span>Draw</span><span>News</span><span>Sonuç</span><span>Risk</span><span></span>
+  </div>
+  <div id="entries-list"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let entries = [];
+let activeFilter = 'all';
+let openDetailId = null;
+let selectedResult = '';
+let equityChart = null;
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('f-date').value = today;
+
+function setResult(v){
+  selectedResult = v;
+  document.getElementById('btn-win').className='wl-btn'+(v==='Win'?' win-active':'');
+  document.getElementById('btn-lose').className='wl-btn'+(v==='Lose'?' lose-active':'');
+  document.getElementById('btn-be').className='wl-btn'+(v==='Break Even'?' be-active':'');
+}
+
+function pickRisk(v){
+  document.getElementById('f-risk').value=v;
+  syncRiskPreset(v);
+}
+
+function syncRiskPreset(v){
+  document.querySelectorAll('.risk-preset').forEach(b=>{
+    b.classList.toggle('active', parseFloat(b.textContent)===parseFloat(v));
+  });
+}
+
+function toggleForm(){
+  const p=document.getElementById('form-panel');
+  p.classList.toggle('open');
+  if(!p.classList.contains('open')) resetForm();
+}
+
+function resetForm(){
+  ['f-date','f-stage','f-rev-type','f-rev-dir','f-tf','f-purge','f-draw','f-news-impact','f-news-note','f-risk','f-acct','f-notes'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value=id==='f-date'?today:'';
+  });
+  setResult('');
+  document.querySelectorAll('.risk-preset').forEach(b=>b.classList.remove('active'));
+}
+
+function saveEntry(){
+  const risk=parseFloat(document.getElementById('f-risk').value);
+  const acct=parseFloat(document.getElementById('f-acct').value);
+  const e={
+    id:Date.now(),
+    date:document.getElementById('f-date').value||today,
+    revType:document.getElementById('f-rev-type').value,
+    revDir:document.getElementById('f-rev-dir').value,
+    tf:document.getElementById('f-tf').value,
+    stage:document.getElementById('f-stage').value,
+    purge:document.getElementById('f-purge').value,
+    draw:document.getElementById('f-draw').value,
+    newsImpact:document.getElementById('f-news-impact').value,
+    newsNote:document.getElementById('f-news-note').value,
+    result:selectedResult,
+    risk:isNaN(risk)?null:risk,
+    acct:isNaN(acct)?null:acct,
+    notes:document.getElementById('f-notes').value
+  };
+  entries.unshift(e);
+  toggleForm();
+  render();
+}
+
+function deleteEntry(id,ev){
+  ev.stopPropagation();
+  entries=entries.filter(e=>e.id!==id);
+  if(openDetailId===id) closeDetail();
+  render();
+}
+
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function showDetail(id){
+  const e=entries.find(x=>x.id===id);
+  if(!e) return;
+  openDetailId=id;
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-cell"><div class="detail-cell-label">Tarih</div><div class="detail-cell-val">${fmtDate(e.date)}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Reversal Session</div><div class="detail-cell-val">${dirTag(e.revDir)} <span style="font-size:12px">${e.revType||'—'}</span></div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Timeframe</div><div class="detail-cell-val">${e.tf||'—'}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Stage</div><div class="detail-cell-val">${stagePill(e.stage)}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Purge</div><div class="detail-cell-val">${purgeFmt(e.purge)}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Draw on Liquidity</div><div class="detail-cell-val">${e.draw||'—'}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Hesap Boyutu</div><div class="detail-cell-val">${e.acct!=null?'$'+e.acct.toLocaleString():'—'}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Risk</div><div class="detail-cell-val">${riskTag(e.risk)}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">Sonuç</div><div class="detail-cell-val">${resultTag(e.result)}</div></div>
+    <div class="detail-cell"><div class="detail-cell-label">News Impact</div><div class="detail-cell-val">${e.newsImpact||'—'}${e.newsNote?' — '+e.newsNote:''}</div></div>
+    ${e.notes?`<div class="detail-cell detail-full"><div class="detail-cell-label">Notlar</div><div class="detail-cell-val" style="font-weight:400;line-height:1.5">${e.notes}</div></div>`:''}
+  `;
+  document.getElementById('detail-view').classList.add('open');
+  document.getElementById('detail-view').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function closeDetail(){
+  document.getElementById('detail-view').classList.remove('open');
+  openDetailId=null;
+}
+
+function stagePill(s){
+  if(!s) return '—';
+  const cls=s==='50-10 Macro'?'stage-macro':s==='Purge'?'stage-purge':'stage-ineff';
+  return `<span class="stage-pill ${cls}">${s}</span>`;
+}
+
+function purgeFmt(p){
+  if(!p) return '—';
+  if(p.endsWith('High')) return `<span class="purge-high">▲ ${p}</span>`;
+  if(p.endsWith('Low')) return `<span class="purge-low">▼ ${p}</span>`;
+  return p;
+}
+
+function dirTag(dir){
+  if(!dir) return '';
+  if(dir==='Bullish') return `<span class="tag tag-bull">▲ ${dir}</span>`;
+  if(dir==='Bearish') return `<span class="tag tag-bear">▼ ${dir}</span>`;
+  return `<span class="tag tag-neut">${dir}</span>`;
+}
+
+function resultTag(r){
+  if(!r) return '—';
+  if(r==='Win') return `<span class="tag tag-win">Win</span>`;
+  if(r==='Lose') return `<span class="tag tag-lose">Lose</span>`;
+  return `<span class="tag tag-be">BE</span>`;
+}
+
+function riskTag(r){
+  if(r==null) return '—';
+  const cls=r<=1?'rtag-low':r<=2?'rtag-mid':'rtag-high';
+  return `<span class="${cls}">${r}%</span>`;
+}
+
+function newsTag(impact){
+  if(!impact||impact==='No News') return '—';
+  if(impact.startsWith('High')) return `<span class="tag tag-high">High</span>`;
+  if(impact.startsWith('Medium')) return `<span class="tag tag-mid">Med</span>`;
+  return `<span class="tag tag-low">Low</span>`;
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  const p=d.split('-');
+  return `${p[2]}.${p[1]}.${p[0]}`;
+}
+
+function fmtMoney(v){
+  if(v==null||isNaN(v)) return '—';
+  return '$'+Math.round(v).toLocaleString();
+}
+
+function buildEquityCurve(){
+  const globalAcct = parseFloat(document.getElementById('acct-size').value);
+  const sorted = [...entries].sort((a,b)=>a.date.localeCompare(b.date));
+  const tradable = sorted.filter(e=>e.result&&e.result!=='Break Even'&&e.risk!=null);
+
+  if(!tradable.length) return {labels:[],data:[],start:null,end:null};
+
+  const startAcct = (!isNaN(globalAcct)&&globalAcct>0)
+    ? globalAcct
+    : (tradable[0].acct!=null ? tradable[0].acct : null);
+
+  if(!startAcct) return {labels:[],data:[],start:null,end:null};
+
+  const labels=['Start'];
+  const data=[startAcct];
+  let acct=startAcct;
+
+  tradable.forEach((e,i)=>{
+    const tradeAcct = (!isNaN(globalAcct)&&globalAcct>0) ? acct : (e.acct||acct);
+    const delta = (e.risk/100) * tradeAcct;
+    if(e.result==='Win') acct+=delta;
+    else acct-=delta;
+    labels.push(fmtDate(e.date)+(tradable.filter((x,j)=>j<i&&x.date===e.date).length>0?` (${i+1})`:''));
+    data.push(parseFloat(acct.toFixed(2)));
+  });
+
+  return {labels,data,start:startAcct,end:acct};
+}
+
+function updateChart(){
+  const {labels,data,start,end}=buildEquityCurve();
+
+  document.getElementById('eq-start').textContent = start!=null?fmtMoney(start):'—';
+  document.getElementById('eq-current').textContent = end!=null?fmtMoney(end):'—';
+
+  if(!data.length){
+    if(equityChart){equityChart.destroy();equityChart=null;}
+    return;
+  }
+
+  const isUp = end>=start;
+  const lineColor = isUp?'#639922':'#E24B4A';
+  const fillColor = isUp?'rgba(99,153,34,0.08)':'rgba(226,75,74,0.08)';
+
+  if(equityChart){
+    equityChart.data.labels=labels;
+    equityChart.data.datasets[0].data=data;
+    equityChart.data.datasets[0].borderColor=lineColor;
+    equityChart.data.datasets[0].backgroundColor=fillColor;
+    equityChart.data.datasets[0].pointBackgroundColor=data.map((_,i)=>{
+      if(i===0) return '#888780';
+      return data[i]>=data[i-1]?'#639922':'#E24B4A';
+    });
+    equityChart.update();
+    return;
+  }
+
+  equityChart = new Chart(document.getElementById('equityChart'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        data,
+        borderColor:lineColor,
+        backgroundColor:fillColor,
+        fill:true,
+        borderWidth:2,
+        tension:0.3,
+        pointRadius:4,
+        pointHoverRadius:6,
+        pointBackgroundColor:data.map((_,i)=>{
+          if(i===0) return '#888780';
+          return data[i]>=data[i-1]?'#639922':'#E24B4A';
+        }),
+        pointBorderWidth:0
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:ctx=>' '+fmtMoney(ctx.parsed.y)
+          }
+        }
+      },
+      scales:{
+        x:{
+          grid:{color:'rgba(136,135,128,0.12)'},
+          ticks:{color:'#888780',font:{size:11},maxRotation:40}
+        },
+        y:{
+          grid:{color:'rgba(136,135,128,0.12)'},
+          ticks:{
+            color:'#888780',
+            font:{size:11},
+            callback:v=>'$'+Math.round(v).toLocaleString()
+          }
+        }
+      }
+    }
+  });
+}
+
+function render(){
+  const sorted_chrono = [...entries].sort((a,b)=>a.date.localeCompare(b.date));
+  const wins=entries.filter(e=>e.result==='Win').length;
+  const loses=entries.filter(e=>e.result==='Lose').length;
+  const decided=wins+loses;
+  const riskEntries=entries.filter(e=>e.risk!=null);
+  const avgRisk=riskEntries.length>0?(riskEntries.reduce((a,e)=>a+e.risk,0)/riskEntries.length):null;
+
+  const globalAcct=parseFloat(document.getElementById('acct-size').value);
+  const {start,end}=buildEquityCurve();
+  let pnl=null,pnlPct=null;
+  if(start!=null&&end!=null){pnl=end-start;pnlPct=(pnl/start*100);}
+
+  document.getElementById('s-total').textContent=entries.length;
+  document.getElementById('s-win').textContent=wins;
+  document.getElementById('s-lose').textContent=loses;
+  document.getElementById('s-wr').textContent=decided>0?Math.round(wins/decided*100)+'%':'—';
+  document.getElementById('s-risk').textContent=avgRisk!=null?avgRisk.toFixed(1)+'%':'—';
+  const pnlEl=document.getElementById('s-pnl');
+  const pnlPctEl=document.getElementById('s-pnl-pct');
+  if(pnl!=null){
+    pnlEl.textContent=(pnl>=0?'+':'')+fmtMoney(pnl);
+    pnlEl.style.color=pnl>=0?'#27500A':'#791F1F';
+    pnlPctEl.textContent=(pnlPct>=0?'+':'')+pnlPct.toFixed(1)+'%';
+    pnlPctEl.style.color=pnl>=0?'#3B6D11':'#A32D2D';
+  } else {
+    pnlEl.textContent='—'; pnlEl.style.color=''; pnlPctEl.textContent='';
+  }
+
+  document.getElementById('entry-count').textContent=entries.length+' kayıt';
+  updateChart();
+
+  let filtered=entries;
+  if(activeFilter!=='all'){
+    filtered=entries.filter(e=>
+      e.result===activeFilter||
+      e.revDir===activeFilter||
+      (e.newsImpact&&e.newsImpact.startsWith(activeFilter))||
+      (e.purge&&e.purge.includes(activeFilter))||
+      (e.revType&&e.revType.includes(activeFilter))
+    );
+  }
+
+  const list=document.getElementById('entries-list');
+  if(filtered.length===0){
+    list.innerHTML=`<div class="empty"><div class="empty-icon">◫</div><div>Henüz kayıt yok</div><div style="font-size:12px;margin-top:4px">Yeni kayıt eklemek için sağ üstteki butona tıkla</div></div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(e=>`
+    <div class="entry-row" onclick="showDetail(${e.id})">
+      <span class="entry-date">${fmtDate(e.date)}</span>
+      <span>${dirTag(e.revDir)} <span style="font-size:12px;color:var(--color-text-secondary)">${e.revType||'—'} ${e.tf?'· '+e.tf:''}</span></span>
+      <span>${stagePill(e.stage)}</span>
+      <span class="entry-small">${purgeFmt(e.purge)}</span>
+      <span class="entry-small">${e.draw||'—'}</span>
+      <span>${newsTag(e.newsImpact)}</span>
+      <span>${resultTag(e.result)}</span>
+      <span>${riskTag(e.risk)}</span>
+      <button class="btn-del" onclick="deleteEntry(${e.id},event)" title="Sil">✕</button>
+    </div>
+  `).join('');
+}
+
+document.getElementById('acct-size').addEventListener('input',()=>render());
+
+entries=[
+  {id:1,date:'2026-03-10',revType:'London Session',revDir:'Bullish',tf:'H4',stage:'50-10 Macro',purge:'London Session Low',draw:'RTH Gap 0.50',newsImpact:'High Impact',newsNote:'CPI',result:'Win',risk:1,acct:10000,notes:''},
+  {id:2,date:'2026-03-11',revType:'New York Session',revDir:'Bearish',tf:'H1',stage:'Purge',purge:'New York Session High',draw:'PDL (Previous Day Low)',newsImpact:'Medium Impact',newsNote:'PPI',result:'Lose',risk:2,acct:10100,notes:''},
+  {id:3,date:'2026-03-12',revType:'AM Session',revDir:'Bullish',tf:'M15',stage:'Inefficiency',purge:'Asia Low',draw:'Fair Value Gap',newsImpact:'No News',newsNote:'',result:'Win',risk:1.5,acct:9898,notes:''},
+  {id:4,date:'2026-03-13',revType:'PM',revDir:'Bearish',tf:'H1',stage:'Purge',purge:'AM High',draw:'Sell-Side Liquidity',newsImpact:'No News',newsNote:'',result:'Win',risk:1,acct:10047,notes:''},
+  {id:5,date:'2026-03-14',revType:'London Close',revDir:'Bullish',tf:'H4',stage:'50-10 Macro',purge:'CBDR Low',draw:'RTH Gap 0.25',newsImpact:'High Impact',newsNote:'NFP',result:'Lose',risk:2,acct:10148,notes:''},
+];
+render();
+</script>
